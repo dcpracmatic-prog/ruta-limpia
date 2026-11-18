@@ -1,0 +1,13 @@
+{
+  "projectId": "72607517",
+  "functions": {
+    "whatsapp-llm-proxy": {
+      "hasChanged": false,
+      "hash": "4d56c8c027eee8accc643528f39db5ee9f2e27767c1d438747cebca7dccfc466"
+    },
+    "whatsapp-webhook": {
+      "hasChanged": false,
+      "hash": "fb3818f1d1e1438b032cf27876679e7308d15b48a25f1e2095a9d49487f4ff14"
+    }
+  }
+}

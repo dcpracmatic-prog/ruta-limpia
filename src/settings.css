@@ -1,0 +1,55 @@
+.settings-view{display:flex;flex-direction:column;gap:24px}
+.settings-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);overflow-x:auto}
+.settings-tab{display:inline-flex;align-items:center;gap:8px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:12px 14px;font-weight:600;font-size:14px;white-space:nowrap;transition:color .2s,border-color .2s}
+.settings-tab:hover{color:#cce0eb}
+.settings-tab.active{color:#eaf4fa;border-bottom-color:var(--cyan)}
+.settings-panel{display:flex;flex-direction:column;gap:20px}
+.settings-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.settings-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.viajes-filters{display:flex;gap:12px;flex-wrap:wrap}
+.viajes-filters .search{flex:1 1 260px}
+.filter-select{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:#eaf4fa;padding:10px 12px;min-height:44px;font-size:14px}
+.filter-select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px #42d3dd26}
+.filter-select option{background:var(--panel);color:#eaf4fa}
+.settings-toolbar h2,.settings-form-head h2,.settings-list h3{margin:0;font:700 17px 'Space Grotesk';color:#eaf4fa}
+.settings-toolbar p,.settings-form-head p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.settings-form{display:flex;flex-direction:column;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:640px}
+.settings-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#cce0eb}
+.settings-form input,.settings-form select{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:#eaf4fa;padding:11px 13px;font-size:15px;min-height:44px;font-weight:400}
+.settings-form input:focus,.settings-form select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px #42d3dd26}
+.settings-form select option{background:var(--panel);color:#eaf4fa}
+.settings-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.settings-form .form-actions{justify-content:flex-end}
+.settings-form>.primary-button{align-self:flex-start}
+.settings-list{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.settings-list h3{margin-bottom:4px}
+.settings-list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:#eaf4fa}
+.dialog-header h2{margin:0;font:700 18px 'Space Grotesk';color:#eaf4fa}
+.dialog-subtitle{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.service-dialog{max-width:720px}
+@media (max-width:720px){.settings-form-grid{grid-template-columns:1fr}.settings-form{padding:16px}.settings-form>.primary-button{align-self:stretch;justify-content:center}}
+.whatsapp-status-card{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;flex-wrap:wrap}
+.whatsapp-status-card.green{border-color:#35d49a55}.whatsapp-status-card.amber{border-color:#f4bb6655}.whatsapp-status-card.red{border-color:#ff737b55}.whatsapp-status-card.muted{opacity:.8}
+.whatsapp-status-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--panel-2);color:var(--cyan);flex-shrink:0}
+.whatsapp-status-card.green .whatsapp-status-icon{color:var(--green)}.whatsapp-status-card.amber .whatsapp-status-icon{color:var(--amber)}.whatsapp-status-card.red .whatsapp-status-icon{color:var(--red)}
+.whatsapp-status-card small{display:block;color:var(--muted);font-size:12px}
+.whatsapp-status-card strong{display:block;font-size:16px;color:#eaf4fa}
+.whatsapp-phone{display:inline-flex;align-items:center;gap:5px;color:var(--cyan);font-size:13px;margin-top:4px}
+.whatsapp-error-detail{display:block;color:var(--red);font-size:12px;margin-top:4px}
+.whatsapp-status-meta{display:flex;gap:24px;margin-left:auto;flex-wrap:wrap}
+.whatsapp-status-meta small{display:block;color:var(--muted);font-size:11px}
+.whatsapp-status-meta strong{font-size:13px}
+.whatsapp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.whatsapp-messages{display:flex;flex-direction:column;gap:8px}
+.whatsapp-msg-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;flex-wrap:wrap}
+.whatsapp-msg-row.inbound{border-left:3px solid var(--blue)}
+.whatsapp-msg-row.outbound{border-left:3px solid var(--green)}
+.whatsapp-msg-dir{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.whatsapp-msg-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.whatsapp-msg-badge.inbound{background:#27a4f222;color:var(--blue)}
+.whatsapp-msg-badge.outbound{background:#35d49a22;color:var(--green)}
+.whatsapp-msg-body{flex:1;min-width:160px}
+.whatsapp-msg-body strong{display:block;font-size:14px;color:#eaf4fa}
+.whatsapp-msg-body span{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.whatsapp-msg-row small{color:var(--muted);font-size:11px;white-space:nowrap}
+@media (max-width:640px){.whatsapp-status-meta{margin-left:0;width:100%}}
