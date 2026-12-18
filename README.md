@@ -80,8 +80,8 @@ El `package.json` no define un comando de pruebas automatizadas.
 
 El repositorio contiene dos Supabase Edge Functions:
 
-- `whatsapp-webhook`: recibe eventos entrantes de Meta, guarda mensajes/metadatos y trata de asociar el mensaje a un servicio si el texto menciona una unidad reconocible.
-- `whatsapp-llm-proxy`: reenvía una URL de archivo a un servicio de IA configurable y guarda el resultado de extracción.
+- `whatsapp-webhook`: recibe eventos entrantes de Meta, valida la firma `X-Hub-Signature-256` de cada POST, guarda mensajes/metadatos (sin duplicados ante reintentos de Meta) y trata de asociar el mensaje a un servicio si el texto menciona una unidad reconocible y sin ambigüedad.
+- `whatsapp-llm-proxy`: recibe un `evidence_id` de un usuario autenticado, comprueba con su sesión que tiene acceso a esa evidencia, genera él mismo la URL temporal del archivo y guarda el resultado de extracción. No acepta URLs del cliente.
 
 Para desplegarlas:
 
@@ -90,7 +90,7 @@ supabase functions deploy whatsapp-webhook
 supabase functions deploy whatsapp-llm-proxy
 ```
 
-La función de webhook usa `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `WHATSAPP_VERIFY_TOKEN`. El proxy de IA usa `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RENDER_LLM_ENDPOINT` y, si el proveedor lo requiere, `RENDER_LLM_API_KEY`. Configura los secretos del lado servidor, por ejemplo con `supabase secrets set`, y no los guardes en el repositorio.
+La función de webhook usa `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WHATSAPP_VERIFY_TOKEN` y `WHATSAPP_APP_SECRET` (el App Secret de la app de Meta, con el que se valida la firma). Si falta cualquiera de los dos secretos de WhatsApp, el webhook rechaza todo el tráfico (503) en lugar de aceptar mensajes sin autenticar: configúralos **antes** de desplegar la función. El proxy de IA usa `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RENDER_LLM_ENDPOINT`, si el proveedor lo requiere `RENDER_LLM_API_KEY`, y opcionalmente `ALLOWED_ORIGIN` con el origen web autorizado para llamarlo desde el navegador. Configura los secretos del lado servidor, por ejemplo con `supabase secrets set`, y no los guardes en el repositorio.
 
 La integración está incompleta: la pantalla guarda el número y muestra mensajes, pero registrar un número no completa por sí solo el alta con Meta; en el código revisado no hay envío saliente a través de la API de WhatsApp, descarga del contenido multimedia recibido ni una llamada desde la interfaz al proxy de IA. Verifica esos flujos antes de anunciar la integración como operativa.
 
@@ -108,9 +108,10 @@ supabase/
 
 ## Seguridad y límites del piloto
 
-- Se requiere iniciar sesión, pero las políticas actuales permiten que **cualquier usuario autenticado comparta y consulte los datos operativos**. `workspace_id` agrupa servicios en la interfaz, pero no constituye aislamiento de acceso por cliente, organización o sucursal.
-- Antes de usar datos reales o desplegar para varias empresas, define políticas RLS con pertenencia verificable por usuario/organización en cada tabla y en Storage; revisa también permisos de Edge Functions.
-- El webhook está configurado sin verificación JWT para aceptar solicitudes de Meta. En la implementación revisada se comprueba el token del handshake, pero no se valida la firma de los POST entrantes de Meta (`X-Hub-Signature-256`). No lo expongas a tráfico real sin añadir esa verificación y endurecer la configuración.
+- El acceso es por **membresía de zona** (`workspace_members`, migración `20261218160000_workspace_membership_and_rls.sql`): un usuario solo ve y modifica servicios, evidencias, incidencias y archivos de las zonas donde es miembro. Una cuenta recién registrada no ve nada hasta que un administrador la agrega, por ejemplo: `INSERT INTO workspace_members (workspace_id, user_id, role) VALUES ('<uuid de la zona>', '<uuid del usuario>', 'member');`. Quien crea una zona queda como su `owner`. Los permisos de borrado sobre tablas operativas están retirados para la app.
+- Al aplicar esa migración, las cuentas existentes quedan como `admin` de las zonas existentes para no romper al equipo actual. **Revisa `workspace_members` justo después de aplicarla y elimina cualquier cuenta que no reconozcas.**
+- El webhook está configurado sin verificación JWT porque Meta no envía JWT de Supabase; en su lugar valida la firma `X-Hub-Signature-256` de cada POST con `WHATSAPP_APP_SECRET` y rechaza el tráfico si faltan los secretos.
+- Quedan límites conocidos del piloto: los clientes y la configuración de WhatsApp heredados sin `workspace_id` son visibles para cualquier miembro de alguna zona (asígnalos a una zona para aislarlos), y el rol del perfil (operaciones/cobranza/gerencia) todavía no limita acciones dentro de una zona.
 - La ruta dibujada es una representación visual basada en el porcentaje de avance guardado; no es telemetría, geocercas ni seguimiento en tiempo real.
 - La descripción del repositorio menciona Carta Porte, pero el código revisado no contiene generación/validación de Carta Porte ni integración con SAT.
 

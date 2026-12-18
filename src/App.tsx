@@ -61,7 +61,8 @@ export default function App() {
 
   const loadWorkspaces = async () => {
     const { data, error: workspaceError } = await supabase.from('workspaces').select('id, name').order('name', { ascending: true });
-    if (workspaceError || !data?.length) { setError('No pudimos cargar las zonas de trabajo. Revisa la conexión y vuelve a intentar.'); setLoading(false); return; }
+    if (workspaceError) { setError('No pudimos cargar las zonas de trabajo. Revisa la conexión y vuelve a intentar.'); setLoading(false); return; }
+    if (!data?.length) { setWorkspaces([]); setError('Tu cuenta aún no tiene acceso a ninguna zona. Pide a un administrador que te agregue como miembro de una zona.'); setLoading(false); return; }
     setWorkspaces(data as Workspace[]);
     setWorkspaceId((current) => current || data[0].id);
   };
