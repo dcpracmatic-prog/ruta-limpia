@@ -29,11 +29,11 @@ export function ServiceFormDialog({ workspaceId, workspaceName, service, onClose
 
   useEffect(() => {
     (async () => {
-      const { data, error: clientsLoadError } = await supabase.from('clients').select('id, name').order('name', { ascending: true });
+      const { data, error: clientsLoadError } = await supabase.from('clients').select('id, name').eq('workspace_id', workspaceId).order('name', { ascending: true });
       if (clientsLoadError) { setClientsError(true); return; }
       setClients((data ?? []) as ClientOption[]);
     })();
-  }, []);
+  }, [workspaceId]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,10 +45,21 @@ export function ServiceFormDialog({ workspaceId, workspaceName, service, onClose
     const scheduledAt = new Date(text('scheduled_at'));
     if (Number.isNaN(scheduledAt.getTime())) { setError('La fecha de programación no es válida.'); return; }
 
+    let clientId = text('client_id');
+    if (clientId === '__nuevo__') {
+      const name = text('new_client_name');
+      if (!name) { setError('Escribe el nombre de tu cliente nuevo.'); return; }
+      const created = await supabase.from('clients').insert({
+        workspace_id: workspaceId, name,
+        contact_email: text('new_client_email') || null,
+      }).select('id').single();
+      if (created.error || !created.data) { setError('No pudimos crear el cliente.'); return; }
+      clientId = created.data.id;
+    }
     const row = {
       workspace_id: workspaceId,
       reference: text('reference'),
-      client_id: text('client_id'),
+      client_id: clientId,
       origin: text('origin'),
       destination: text('destination'),
       unit: text('unit'),
@@ -70,11 +81,11 @@ export function ServiceFormDialog({ workspaceId, workspaceName, service, onClose
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <div className="dialog service-dialog" role="dialog" aria-modal="true" aria-label={service ? `Editar ${service.reference}` : 'Nuevo viaje'} onClick={(event) => event.stopPropagation()}>
+      <div className="dialog service-dialog" role="dialog" aria-modal="true" aria-label={service ? `Editar ${service.reference}` : 'Nuevo pedido / flete'} onClick={(event) => event.stopPropagation()}>
         <div className="dialog-header">
           <div>
-            <h2>{service ? `Editar ${service.reference}` : 'Nuevo viaje'}</h2>
-            <span className="dialog-subtitle">Zona: {workspaceName}</span>
+            <h2>{service ? `Editar ${service.reference}` : 'Nuevo pedido / flete'}</h2>
+            <span className="dialog-subtitle">Empresa: {workspaceName}</span>
           </div>
           <button className="close-button" aria-label="Cerrar formulario" onClick={onClose}><X size={20} aria-hidden="true" /></button>
         </div>
@@ -87,10 +98,13 @@ export function ServiceFormDialog({ workspaceId, workspaceName, service, onClose
               <div className="settings-form-grid">
                 <label>Referencia<input name="reference" type="text" maxLength={24} defaultValue={service?.reference ?? ''} required /></label>
                 <label>Cliente
-                  <select name="client_id" defaultValue={service?.client_id ?? clients[0]?.id ?? ''} required>
+                  <select name="client_id" defaultValue={service?.client_id ?? clients[0]?.id ?? '__nuevo__'} required>
                     {clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
+                    <option value="__nuevo__">+ Cliente nuevo (escribe abajo)</option>
                   </select>
                 </label>
+                <label>Nombre del cliente nuevo<input name="new_client_name" type="text" maxLength={120} placeholder="Solo si elegiste cliente nuevo" /></label>
+                <label>Correo del cliente nuevo<input name="new_client_email" type="email" placeholder="Para cobranza" /></label>
                 <label>Origen<input name="origin" type="text" maxLength={120} defaultValue={service?.origin ?? ''} required /></label>
                 <label>Destino<input name="destination" type="text" maxLength={120} defaultValue={service?.destination ?? ''} required /></label>
                 <label>Unidad<input name="unit" type="text" maxLength={60} defaultValue={service?.unit ?? ''} required /></label>
@@ -102,7 +116,7 @@ export function ServiceFormDialog({ workspaceId, workspaceName, service, onClose
               {error && <div className="alert error" role="alert"><AlertTriangle size={17} /> {error}</div>}
               <div className="form-actions">
                 <button className="secondary-button" type="button" onClick={onClose} disabled={saving}>Cancelar</button>
-                <button className="primary-button" type="submit" disabled={saving}><Check size={16} /> {saving ? 'Guardando...' : 'Guardar viaje'}</button>
+                <button className="primary-button" type="submit" disabled={saving}><Check size={16} /> {saving ? 'Guardando...' : 'Guardar pedido'}</button>
               </div>
             </form>
           )}
