@@ -13,6 +13,7 @@ import { createEvidenceUrl, uploadServiceEvidence, type EvidenceKind } from './l
 import type { Evidence, Service, Status, Workspace } from './types/operations';
 import { statusInfo } from './lib/service-status';
 import { SettingsView } from './components/SettingsView';
+import { CompanyOnboarding } from './components/CompanyPanel';
 
 type Incident = { id: string; service_id: string; incident_type: string; occurred_at: string; impact: string; responsible: string; pending_action: string; resolved: boolean };
 type Event = { id: string; service_id: string; event_type: string; title: string; detail: string | null; occurred_at: string };
@@ -62,7 +63,7 @@ export default function App() {
   const loadWorkspaces = async () => {
     const { data, error: workspaceError } = await supabase.from('workspaces').select('id, name').order('name', { ascending: true });
     if (workspaceError) { setError('No pudimos cargar las zonas de trabajo. Revisa la conexión y vuelve a intentar.'); setLoading(false); return; }
-    if (!data?.length) { setWorkspaces([]); setError('Tu cuenta aún no tiene acceso a ninguna zona. Pide a un administrador que te agregue como miembro de una zona.'); setLoading(false); return; }
+    if (!data?.length) { setWorkspaces([]); setError('Registra tu empresa para empezar.'); setLoading(false); return; }
     setWorkspaces(data as Workspace[]);
     setWorkspaceId((current) => current || data[0].id);
   };
@@ -126,6 +127,7 @@ export default function App() {
   const setViewAndCloseNav = (next: typeof view) => { setView(next); setMobileNavOpen(false); };
 
   if (!profile) return null;
+  if (!workspaces.length && !loading) return <div className="app-shell"><main className="main-content"><div className="page-wrap"><div className="page-heading"><div><h1>Bienvenido a Ruta Limpia</h1><p>La plataforma donde tu empresa mete sus pedidos y fletes, su WhatsApp y sus ajustes.</p></div></div>{error && <div className="alert error" role="alert">{error}</div>}<CompanyOnboarding onCreated={() => void loadWorkspaces()} /></div></main></div>;
   const firstName = profile.display_name.split(' ')[0];
   const userInitials = profile.display_name.split(' ').filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
 

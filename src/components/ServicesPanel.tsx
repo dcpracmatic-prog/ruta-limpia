@@ -33,14 +33,14 @@ export function ServicesPanel({ workspaceId, workspaceName, services, onChanged 
     <div className="settings-panel">
       <div className="settings-toolbar">
         <div>
-          <h2>Viajes de {workspaceName}</h2>
+          <h2>Pedidos y fletes de {workspaceName}</h2>
           <p>{filtered.length} de {services.length} {services.length === 1 ? 'viaje' : 'viajes'} mostrados.</p>
         </div>
         <div className="settings-toolbar-actions">
           <button className="secondary-button" onClick={() => downloadServicesCsv(filtered, workspaceName)} disabled={!filtered.length}>
             <Download size={16} /> Exportar CSV
           </button>
-          <button className="primary-button" onClick={() => setEditing('new')}><Plus size={16} /> Nuevo viaje</button>
+          <button className="primary-button" onClick={() => setEditing('new')}><Plus size={16} /> Nuevo pedido / flete</button>
         </div>
       </div>
 
@@ -58,8 +58,8 @@ export function ServicesPanel({ workspaceId, workspaceName, services, onChanged 
       {!services.length ? (
         <div className="empty-state">
           <Search size={25} />
-          <strong>Sin viajes en esta zona</strong>
-          <span>Crea el primer viaje para comenzar a dar seguimiento.</span>
+          <strong>Sin pedidos en tu empresa</strong>
+          <span>Mete tu primer pedido o flete para comenzar.</span>
         </div>
       ) : filtered.length ? (
         <div className="table-card">

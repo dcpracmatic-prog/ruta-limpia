@@ -32,11 +32,11 @@ export function WorkspaceSettingsPanel({ workspaceId, workspaceName }: { workspa
     setSettings(null);
     setMessage('');
     void supabase
-      .rpc('get_workspace_settings', { p_workspace_id: workspaceId })
+      .rpc('get_my_workspace_settings', { p_workspace_id: workspaceId })
       .then(({ data, error }) => {
         if (!alive) return;
         if (error) setMessage('No pudimos cargar los ajustes de esta empresa.');
-        else setSettings(data as Settings);
+        else setSettings({ cobranza_activa: false, cobranza_niveles_max: 0, cobranza_dias_entre_avisos: 0, credito_dias_default: 0, penalizacion_default: '', riesgo_fiscal_activo: false, gasto_tolerancia_pct: 0, cadena_frio_activa: false, temp_min_default: null, temp_max_default: null, sellado_activo: false, extraccion_ia_activa: false, validar_operador: false, moneda: '', zona_horaria: '', ...(data as Partial<Settings>) });
       });
     return () => { alive = false; };
   }, [workspaceId]);
@@ -104,7 +104,7 @@ export function WorkspaceSettingsPanel({ workspaceId, workspaceName }: { workspa
       <div className="settings-toolbar">
         <div>
           <h2>Ajustes de {workspaceName}</h2>
-          <p>Cada empresa configura sus propios parámetros. Solo owner/admin pueden cambiarlos.</p>
+          <p>Tú pones estos parámetros; nada viene preconfigurado. Solo owner/admin pueden cambiarlos.</p>
         </div>
       </div>
       <form

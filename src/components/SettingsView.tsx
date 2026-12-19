@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { FileText, Layers, MessageCircle, SlidersHorizontal, Truck } from 'lucide-react';
+import { FileText, Layers, MessageCircle, Building2, SlidersHorizontal, Truck } from 'lucide-react';
 import { ZonesPanel } from './ZonesPanel';
 import { ServicesPanel } from './ServicesPanel';
 import { EvidenceView } from './EvidenceView';
 import { WhatsappPanel } from './WhatsappPanel';
 import { WorkspaceSettingsPanel } from './WorkspaceSettingsPanel';
+import { CompanyPanel } from './CompanyPanel';
 import type { EvidenceKind } from '../lib/evidence';
 import type { Evidence, Service, Workspace } from '../types/operations';
 
-type SettingsTab = 'empresa' | 'zones' | 'trips' | 'evidences' | 'whatsapp';
+type SettingsTab = 'miempresa' | 'empresa' | 'zones' | 'trips' | 'evidences' | 'whatsapp';
 
 type SettingsViewProps = {
   workspaces: Workspace[];
@@ -23,9 +24,10 @@ type SettingsViewProps = {
 };
 
 const tabs: { key: SettingsTab; label: string; icon: JSX.Element }[] = [
+  { key: 'miempresa', label: 'Mi empresa y mi WhatsApp', icon: <Building2 size={17} /> },
   { key: 'empresa', label: 'Ajustes de mi empresa', icon: <SlidersHorizontal size={17} /> },
   { key: 'zones', label: 'Zonas y sucursales', icon: <Layers size={17} /> },
-  { key: 'trips', label: 'Viajes', icon: <Truck size={17} /> },
+  { key: 'trips', label: 'Pedidos y fletes', icon: <Truck size={17} /> },
   { key: 'evidences', label: 'Evidencias', icon: <FileText size={17} /> },
   { key: 'whatsapp', label: 'WhatsApp', icon: <MessageCircle size={17} /> },
 ];
@@ -53,6 +55,9 @@ export function SettingsView({ workspaces, workspaceId, services, evidences, upl
       </div>
 
       <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
+        {tab === 'miempresa' && currentWorkspace && (
+          <CompanyPanel workspaceId={workspaceId} workspaceName={currentWorkspace.name} />
+        )}
         {tab === 'empresa' && currentWorkspace && (
           <WorkspaceSettingsPanel workspaceId={workspaceId} workspaceName={currentWorkspace.name} />
         )}
