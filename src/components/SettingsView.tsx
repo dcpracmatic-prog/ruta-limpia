@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { FileText, Layers, MessageCircle, Building2, SlidersHorizontal, Truck } from 'lucide-react';
+import { FileText, Layers, MessageCircle, Building2, CircleDollarSign, SlidersHorizontal, Users, Truck } from 'lucide-react';
 import { ZonesPanel } from './ZonesPanel';
 import { ServicesPanel } from './ServicesPanel';
 import { EvidenceView } from './EvidenceView';
 import { WhatsappPanel } from './WhatsappPanel';
 import { WorkspaceSettingsPanel } from './WorkspaceSettingsPanel';
 import { CompanyPanel } from './CompanyPanel';
+import { FinancePanel, TeamPanel } from './TeamFinancePanel';
 import type { EvidenceKind } from '../lib/evidence';
 import type { Evidence, Service, Workspace } from '../types/operations';
 
-type SettingsTab = 'miempresa' | 'empresa' | 'zones' | 'trips' | 'evidences' | 'whatsapp';
+type SettingsTab = 'equipo' | 'finanzas' | 'miempresa' | 'empresa' | 'zones' | 'trips' | 'evidences' | 'whatsapp';
 
 type SettingsViewProps = {
   workspaces: Workspace[];
@@ -24,6 +25,8 @@ type SettingsViewProps = {
 };
 
 const tabs: { key: SettingsTab; label: string; icon: JSX.Element }[] = [
+  { key: 'equipo', label: 'Equipo y roles', icon: <Users size={17} /> },
+  { key: 'finanzas', label: 'Finanzas y sellos', icon: <CircleDollarSign size={17} /> },
   { key: 'miempresa', label: 'Mi empresa y mi WhatsApp', icon: <Building2 size={17} /> },
   { key: 'empresa', label: 'Ajustes de mi empresa', icon: <SlidersHorizontal size={17} /> },
   { key: 'zones', label: 'Zonas y sucursales', icon: <Layers size={17} /> },
@@ -55,6 +58,8 @@ export function SettingsView({ workspaces, workspaceId, services, evidences, upl
       </div>
 
       <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
+        {tab === 'equipo' && <TeamPanel workspaceId={workspaceId} />}
+        {tab === 'finanzas' && <FinancePanel workspaceId={workspaceId} services={services} />}
         {tab === 'miempresa' && currentWorkspace && (
           <CompanyPanel workspaceId={workspaceId} workspaceName={currentWorkspace.name} />
         )}

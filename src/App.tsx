@@ -61,6 +61,7 @@ export default function App() {
   };
 
   const loadWorkspaces = async () => {
+    await supabase.rpc('accept_my_invites');
     const { data, error: workspaceError } = await supabase.from('workspaces').select('id, name').order('name', { ascending: true });
     if (workspaceError) { setError('No pudimos cargar las zonas de trabajo. Revisa la conexión y vuelve a intentar.'); setLoading(false); return; }
     if (!data?.length) { setWorkspaces([]); setError('Registra tu empresa para empezar.'); setLoading(false); return; }
