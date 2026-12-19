@@ -152,3 +152,10 @@ Implementado y verificado en Supabase real (migración
 Pendiente de decisión del dueño: publicar la app de Meta, conectar el
 número real, elegir endpoint LLM y PAC para CFDI/Carta Porte. La operación
 actual es nube oficial (Meta + Supabase), no on-premise.
+- **Ajustes por empresa** (`20261218220000_workspace_settings.sql`): cada
+  empresa/zona configura cobranza (activa, niveles, días entre avisos,
+  crédito y penalización por defecto), riesgo fiscal y tolerancia de
+  gasto, cadena de frío y rangos por defecto, sellado, extracción IA,
+  validación de operador, moneda y zona horaria, desde el panel
+  «Ajustes de mi empresa». Solo owner/admin escriben; las funciones de
+  negocio leen los ajustes de cada empresa y no se mezclan entre empresas.
