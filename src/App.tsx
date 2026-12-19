@@ -104,13 +104,13 @@ export default function App() {
     if (!serviceEvidence.length) { setError('Este expediente necesita al menos una evidencia antes de validar la entrega.'); return; }
     setSaving(true); setError('');
     const now = new Date().toISOString();
-    const { error: validationError } = await supabase.from('delivery_validations').upsert({ service_id: selected.id, validated_by: profile.display_name, accepted: true, notes: 'Entrega revisada y aceptada.' }, { onConflict: 'service_id' });
+    const { error: validationError } = await supabase.from('delivery_validations').upsert({ service_id: selected.id, validated_by: profile?.display_name ?? 'Usuario de la empresa', accepted: true, notes: 'Entrega revisada y aceptada.' }, { onConflict: 'service_id' });
     if (validationError) { setError('No se pudo validar la entrega.'); setSaving(false); return; }
     const nextStatus: Status = 'ready_for_billing';
     const { error: updateError } = await supabase.from('services').update({ status: nextStatus, progress: 100, billing_ready_at: now }).eq('id', selected.id);
     if (updateError) { setError('La validación se guardó, pero el estado no pudo actualizarse.'); setSaving(false); return; }
     await supabase.from('service_events').insert({ service_id: selected.id, event_type: 'validation', title: 'Entrega validada', detail: 'Expediente listo para revisión de cobranza.', occurred_at: now });
-    await load(); setSaving(false); setSelected({ ...selected, status: nextStatus, progress: 100, billing_ready_at: now }); setValidation({ id: 'new', service_id: selected.id, validated_by: profile.display_name, validated_at: now, accepted: true, notes: 'Entrega revisada y aceptada.' });
+    await load(); setSaving(false); setSelected({ ...selected, status: nextStatus, progress: 100, billing_ready_at: now }); setValidation({ id: 'new', service_id: selected.id, validated_by: profile?.display_name ?? 'Usuario de la empresa', validated_at: now, accepted: true, notes: 'Entrega revisada y aceptada.' });
   };
 
   const uploadEvidence = async (serviceId: string, file: File, kind: EvidenceKind, title: string) => {
