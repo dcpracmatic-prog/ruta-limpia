@@ -118,3 +118,37 @@ supabase/
 ## Licencia
 
 El repositorio incluye la licencia GNU General Public License v3.0. Consulta LICENSE para los términos completos.
+
+## Módulos de la visión (2026-12-18)
+
+Autor: Arturo Salvador Balderas Hernández · ORCID 0009-0002-9090-8778
+
+Implementado y verificado en Supabase real (migración
+`20261218210000_vision_modules.sql`):
+
+- **Cadena de custodia**: `evidence_seals` append-only (sin UPDATE/DELETE
+  para ningún rol de la app), hash SHA-256 encadenado por servicio,
+  `verify_seal_chain()` y Edge Function `seal-evidence`. El webhook sella
+  cada mensaje entrante asociado a un servicio. Integridad verificable;
+  no se afirma validez probatoria absoluta.
+- **Anti-fugas / riesgo fiscal**: `service_budgets`, `expenses`,
+  `register_expense()` marca duplicado, sin evidencia o exceso de
+  presupuesto y notifica a administración.
+- **Cobranza autónoma**: `invoices`, `collection_notices`,
+  `run_collections()` con cron diario 08:00 (America/Mexico_City) y
+  escalamiento a Dirección Financiera al tercer aviso. Los avisos quedan
+  en cola: el envío por WhatsApp requiere plantilla aprobada y app
+  publicada; no se simula envío.
+- **Cadena de frío y aduanas**: `report_temperature()` alerta e incidenta
+  fuera de rango; `report_customs_event()` registra sellos/demoras y los
+  sella en la cadena.
+- **Operadores y extracción IA**: `operator_phones` valida remitentes en
+  el webhook; la media entrante entra a `extraction_jobs` y
+  `extraction-worker` la procesa contra `RENDER_LLM_ENDPOINT` (Gemma/Ollama
+  propio o externo). Sin endpoint configurado marca `pending_config`.
+- **Roles**: owner/admin escriben presupuestos, facturas y operadores;
+  member lee. Todo acotado por membresía de zona.
+
+Pendiente de decisión del dueño: publicar la app de Meta, conectar el
+número real, elegir endpoint LLM y PAC para CFDI/Carta Porte. La operación
+actual es nube oficial (Meta + Supabase), no on-premise.

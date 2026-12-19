@@ -135,7 +135,14 @@ Deno.serve(async (req: Request) => {
 
           // external_message_id is unique: Meta retries are ignored instead
           // of inserting duplicates.
-          const { error: insertError } = await supabase
+          // Validate the sender against registered operator phones.
+          const { data: operator } = await supabase.rpc(
+            "validate_operator_phone",
+            { p_phone: senderPhone },
+          );
+          const knownOperator = Array.isArray(operator) && operator.length > 0;
+
+          const { data: inserted, error: insertError } = await supabase
             .from("whatsapp_messages")
             .upsert(
               {
@@ -148,12 +155,43 @@ Deno.serve(async (req: Request) => {
                 service_id: serviceId,
                 external_message_id: msg.id ?? null,
                 ai_handled: false,
-                needs_human: !serviceId,
+                needs_human: !serviceId || !knownOperator,
               },
               { onConflict: "external_message_id", ignoreDuplicates: true },
-            );
+            )
+            .select("id");
           if (insertError) {
             console.error("whatsapp-webhook: insert failed", insertError.code);
+          }
+
+          const messageId = inserted?.[0]?.id ?? null;
+          if (messageId && serviceId) {
+            // Seal the message into the custody chain (hash of its content).
+            const digest = await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode(
+                JSON.stringify({ id: msg.id, from: senderPhone, body, mediaId }),
+              ),
+            );
+            const contentHash = [...new Uint8Array(digest)]
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+            await supabase.rpc("seal_content", {
+              p_service_id: serviceId,
+              p_kind: "message",
+              p_content_sha256: contentHash,
+              p_evidence_id: null,
+              p_whatsapp_message_id: messageId,
+              p_payload: { type: msgType, known_operator: knownOperator },
+            });
+          }
+          if (messageId && mediaId) {
+            // Media (POD, ticket, voice note) goes to the extraction queue.
+            await supabase.from("extraction_jobs").insert({
+              whatsapp_message_id: messageId,
+              service_id: serviceId,
+              status: "pending",
+            });
           }
         }
 
